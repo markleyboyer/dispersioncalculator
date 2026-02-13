@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<!-- saved from url=(0069)file:///Users/markleyboyer/Downloads/pcg-dispersion-calibrator_3.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PCG Clark-Evans Calibrator</title>
+<link href="./PCG Clark-Evans Calibrator_files/css2" rel="stylesheet">
+<style>
+:root {
+  --bg:     #0b0e14;
+  --panel:  #13181f;
+  --panel2: #191f2a;
+  --b1:     #232d3f;
+  --b2:     #2e3d55;
+  --cyan:   #00ccf5;
+  --cglow:  rgba(0,204,245,0.15);
+  --amber:  #f5a800;
+  --green:  #3ecf6e;
+  --red:    #e05555;
+  --txt:    #b8ccdf;
+  --dim:    #526070;
+  --faint:  #2a3545;
+  --nbg:    #171e2b;
+  --npin:   #1e2c40;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:'JetBrains Mono',monospace;background:var(--bg);color:var(--txt);font-size:13px}
+
+/* ── TOPBAR ── */
+#topbar{
+  display:flex;align-items:center;gap:12px;
+  padding:0 14px;height:32px;
+  background:var(--panel);border-bottom:1px solid var(--b1);
+  flex-shrink:0;
+}
+.tlogo{font-family:'Syne',sans-serif;font-size:12px;letter-spacing:3px;color:var(--cyan);text-transform:uppercase}
+.tsep{width:1px;height:18px;background:var(--b2)}
+.tpath{font-size:11px;color:var(--dim);letter-spacing:1px}
+.tpath b{color:var(--cyan)}
+#info-toggle{
+  margin-left:auto;padding:5px 12px;
+  background:transparent;border:1px solid var(--b2);
+  color:var(--dim);font-family:'JetBrains Mono',monospace;
+  font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  cursor:pointer;transition:all .15s;
+}
+#info-toggle:hover,#info-toggle.open{border-color:var(--cyan);color:var(--cyan);background:var(--cglow)}
+
+/* ── ROOT LAYOUT ── */
+#root{display:flex;flex-direction:column;height:calc(100vh - 32px)}
+
+/* ── INFO DRAWER ── */
+#info-drawer{
+  display:none;flex-shrink:0;
+  background:var(--panel);border-bottom:1px solid var(--b1);
+}
+#info-drawer.open{display:block}
+.info-inner{
+  display:grid;grid-template-columns:1fr 1fr 1fr 1fr;
+  gap:1px;background:var(--b1);
+}
+.info-card{background:var(--bg);padding:12px 14px}
+.info-title{
+  font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  margin-bottom:7px;font-weight:600;
+}
+.info-title.c{color:var(--cyan)}
+.info-title.r{color:var(--red)}
+.info-title.a{color:var(--amber)}
+.info-title.g{color:var(--green)}
+.info-body{font-size:11px;color:var(--dim);line-height:1.7}
+.info-body b{color:var(--txt)}
+.info-formula{
+  margin-top:8px;padding:7px 10px;
+  background:var(--panel);border:1px solid var(--b1);
+  font-size:11px;color:var(--cyan);line-height:1.9;
+}
+
+/* ── MAIN AREA ── */
+#main{display:flex;flex:1;min-height:0;gap:1px;background:var(--b1)}
+
+/* ── LEFT COLUMN ── */
+#left{display:flex;flex-direction:column;width:540px;flex-shrink:0;background:var(--bg)}
+
+#controls{display:flex;flex-direction:column;flex-shrink:0;border-bottom:1px solid var(--b1)}
+
+.crow{
+  display:flex;align-items:center;
+  gap:10px;padding:7px 12px;
+  border-bottom:1px solid var(--faint);
+}
+.crow:last-child{border-bottom:none}
+.clabel{
+  font-size:11px;letter-spacing:1px;text-transform:uppercase;
+  color:var(--txt);white-space:nowrap;width:120px;flex-shrink:0;
+  font-weight:500;
+}
+.cval{
+  font-size:15px;font-weight:600;color:var(--cyan);
+  white-space:nowrap;width:60px;text-align:right;flex-shrink:0;
+}
+
+input[type=range]{
+  -webkit-appearance:none;flex:1;height:4px;
+  background:linear-gradient(to right,var(--cyan) 0%,var(--cyan) var(--pct,50%),var(--b2) var(--pct,50%),var(--b2) 100%);
+  border-radius:2px;outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:14px;height:14px;
+  border-radius:2px;background:var(--bg);
+  border:2px solid var(--cyan);transition:box-shadow .15s;
+}
+input[type=range]::-webkit-slider-thumb:hover{box-shadow:0 0 12px rgba(0,204,245,.5)}
+
+.pbtn-row{display:flex;gap:5px;flex:1}
+.pbtn{
+  flex:1;padding:6px 4px;
+  background:var(--panel);border:1px solid var(--b2);
+  color:var(--dim);font-family:'JetBrains Mono',monospace;
+  font-size:10px;letter-spacing:0.5px;text-transform:uppercase;
+  cursor:pointer;text-align:center;transition:all .12s;line-height:1.6;
+}
+.pbtn:hover{border-color:var(--cyan);color:var(--txt)}
+.pbtn.active{border-color:var(--cyan);background:var(--cglow);color:var(--cyan)}
+
+.gauge-wrap{flex:1;display:flex;flex-direction:column;gap:3px}
+.gauge-bar{
+  height:7px;border-radius:2px;position:relative;
+  background:linear-gradient(to right,#b83333,#444466,#1a6633);
+  border:1px solid var(--b2);
+}
+.gauge-needle{
+  position:absolute;top:-5px;width:3px;height:17px;
+  background:var(--cyan);border-radius:1px;transform:translateX(-50%);
+  transition:left .35s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 0 6px var(--cyan);
+}
+.gauge-ticks{display:flex;justify-content:space-between;font-size:9px;color:var(--dim)}
+
+#out-row{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:1px;background:var(--b1);flex-shrink:0;
+}
+.out-cell{background:var(--panel);padding:8px 10px}
+.out-lbl{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--txt);display:block;margin-bottom:3px;font-weight:500}
+.out-val{font-size:17px;font-weight:600;color:var(--amber);display:block;line-height:1.2}
+.out-sub{font-size:9px;color:var(--dim);display:block;margin-top:2px}
+
+#canvas-wrap{flex:1;min-height:0;padding:6px;background:var(--bg)}
+canvas{display:block;width:100%;height:100%;border:1px solid var(--b1);background:#080b10}
+
+#regen{
+  padding:8px;border:none;border-top:1px solid var(--b1);
+  background:var(--panel);color:var(--txt);
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  letter-spacing:3px;text-transform:uppercase;cursor:pointer;
+  transition:all .15s;flex-shrink:0;width:100%;font-weight:500;
+}
+#regen:hover{background:var(--cglow);color:var(--cyan)}
+
+/* ── RIGHT COLUMN ── */
+#right{
+  flex:1;min-width:0;background:var(--bg);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+#recipe-header{
+  display:flex;align-items:center;
+  border-bottom:1px solid var(--b1);flex-shrink:0;
+}
+.rtab{
+  padding:8px 16px;font-size:10px;letter-spacing:2px;
+  text-transform:uppercase;color:var(--faint);
+  background:transparent;border:none;border-bottom:2px solid transparent;
+  font-family:'JetBrains Mono',monospace;
+  transition:all .12s;margin-bottom:-1px;font-weight:500;
+  cursor:default;
+}
+.rtab.active{color:var(--cyan);border-bottom-color:var(--cyan)}
+.recipe-label{margin-left:auto;padding:0 12px;font-size:9px;color:var(--faint);letter-spacing:1.5px;font-weight:500}
+
+#recipe-body{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+
+.mode-note{
+  padding:8px 11px;background:var(--panel);
+  border:1px solid var(--b1);border-left:3px solid var(--green);
+  font-size:11px;color:var(--txt);line-height:1.75;
+}
+.mode-note b{color:var(--green);font-weight:600}
+
+.formula-row{
+  padding:7px 11px;background:var(--panel);border:1px solid var(--b1);
+  font-size:11px;color:var(--txt);
+}
+.formula-row .eq{color:var(--cyan);font-weight:600}
+
+.params-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.pg-cell{
+  background:var(--panel);border:1px solid var(--b1);
+  padding:6px 10px;display:flex;justify-content:space-between;align-items:baseline;
+}
+.pg-k{font-size:10px;color:var(--txt);font-weight:500}
+.pg-v{font-size:12px;color:var(--amber);font-weight:600}
+
+.node-section-lbl{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--txt);margin-bottom:6px;font-weight:500}
+.node-graph{display:flex;flex-direction:column}
+.n-conn{
+  width:2px;height:8px;background:var(--b2);margin-left:12px;position:relative;
+}
+.n-conn::after{
+  content:'';position:absolute;bottom:-3px;left:-3px;
+  border:3px solid transparent;border-top-color:var(--b2);border-bottom:none;
+}
+.node{background:var(--nbg);border:1px solid var(--b2);border-radius:2px;overflow:hidden;transition:border-color .15s}
+.node:hover{border-color:var(--b2)}
+.node.hl{border-color:var(--cyan);box-shadow:0 0 10px var(--cglow)}
+.nh{display:flex;align-items:center;gap:6px;padding:5px 9px;background:var(--npin);border-bottom:1px solid var(--b1)}
+.ndot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.d-blue  {background:#4488ff;box-shadow:0 0 4px #4488ff88}
+.d-teal  {background:#00bbaa;box-shadow:0 0 4px #00bbaa88}
+.d-purple{background:#aa55ff;box-shadow:0 0 4px #aa55ff88}
+.d-amber {background:var(--amber);box-shadow:0 0 4px rgba(245,168,0,.5)}
+.d-green {background:var(--green);box-shadow:0 0 4px rgba(62,207,110,.5)}
+.nname{font-size:11px;font-weight:600;color:var(--txt)}
+.ncat{margin-left:auto;font-size:8px;color:var(--faint);letter-spacing:1px;font-weight:500}
+.nb{padding:5px 9px;display:flex;flex-direction:column;gap:3px}
+.npin{display:flex;justify-content:space-between;font-size:10px}
+.pk{color:var(--txt);font-weight:500}
+.pv{font-size:11px;font-weight:600;color:var(--cyan)}
+.pv.a{color:var(--amber)} .pv.g{color:var(--green)} .pv.x{color:var(--dim)}
+.nnote{font-size:9px;color:var(--dim);font-style:italic;padding:4px 9px 5px;border-top:1px solid var(--faint);line-height:1.5}
+
+.recipe{display:none}
+.recipe.active{display:flex;flex-direction:column;gap:8px}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <span class="tlogo">PCG Calibrator</span>
+  <div class="tsep"></div>
+  <span class="tpath">Procedural Content Generation › <b>Clark–Evans Dispersion</b></span>
+  <button id="info-toggle" onclick="toggleInfo()">ⓘ About</button>
+</div>
+
+<div id="root">
+
+  <!-- INFO DRAWER -->
+  <div id="info-drawer">
+    <div class="info-inner">
+      <div class="info-card">
+        <div class="info-title c">Clark–Evans R Index</div>
+        <div class="info-body">
+          Developed by Philip Clark &amp; Francis Evans (1954) to quantify spatial pattern using only nearest-neighbour distances — no arbitrary grid required. <b>R</b> compares observed mean nearest-neighbour distance r̄<sub>A</sub> to the expected distance under complete spatial randomness r̄<sub>E</sub>. Scale-independent and maps directly to PCG exclusion radius.
+        </div>
+        <div class="info-formula">
+          R = r̄<sub>A</sub> / r̄<sub>E</sub> &nbsp;·&nbsp; r̄<sub>E</sub> = 1/(2√ρ)<br>
+          <b>r<sub>min</sub> = R · r̄<sub>E</sub> = R / (2√ρ)</b>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-title r">Clumped &nbsp;·&nbsp; R &lt; 1</div>
+        <div class="info-body">
+          Individuals aggregate into patches. Caused by <b>limited seed dispersal</b> (propagules fall near parent), <b>vegetative spread</b> (rhizomes, stolons, suckers), or <b>habitat heterogeneity</b> (patchy soil, canopy gaps). Most common pattern in nature. R → 0 as clusters tighten. <b>PCG:</b> seed cluster centres at low density → subgraph spawns Gaussian-offset offspring per centre.
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-title a">Random &nbsp;·&nbsp; R ≈ 1</div>
+        <div class="info-body">
+          Each individual's location is statistically independent of all others — a <b>Poisson point process</b>. Expected when no ecological forces drive attraction or repulsion. Rare in pure form but the null baseline against which other patterns are compared. <b>PCG:</b> Poisson Surface Sampler with r_min only as crown-radius clearance — no spacing enforcement.
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-title g">Uniform &nbsp;·&nbsp; R &gt; 1</div>
+        <div class="info-body">
+          Regular spacing maximising inter-individual distance. Driven by <b>resource competition</b> — each plant excludes others from its territory via root competition, canopy shading, or allelopathy. Classic in <b>desert shrubs</b>, mature even-aged stands. R = 2.149 is the hexagonal-packing maximum. <b>PCG:</b> Grid sampler + PointFilter:Distance. r_min <i>is</i> R.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="main">
+
+    <!-- LEFT -->
+    <div id="left">
+      <div id="controls">
+
+        <div class="crow">
+          <span class="clabel">Dispersion Type</span>
+          <div class="pbtn-row">
+            <button class="pbtn" data-mode="clumped" onclick="setMode(&#39;clumped&#39;)">Clumped<br><span style="opacity:.6;font-size:9px">R &lt; 1</span></button>
+            <button class="pbtn active" data-mode="random" onclick="setMode(&#39;random&#39;)">Random<br><span style="opacity:.6;font-size:9px">R ≈ 1</span></button>
+            <button class="pbtn" data-mode="uniform" onclick="setMode(&#39;uniform&#39;)">Uniform<br><span style="opacity:.6;font-size:9px">R &gt; 1</span></button>
+          </div>
+        </div>
+
+        <div class="crow">
+          <span class="clabel">Target R Index</span>
+          <input type="range" id="sR" min="0.05" max="2.10" step="0.05" value="1.00" style="--pct: 46.3%;">
+          <span class="cval" id="dR">1.00</span>
+        </div>
+
+        <div class="crow">
+          <span class="clabel">Species Density</span>
+          <input type="range" id="sDens" min="1" max="40" step="1" value="6" style="--pct: 12.8%;">
+          <span class="cval" id="dDens">6 /100m²</span>
+        </div>
+
+        <div class="crow">
+          <span class="clabel">Plot Area Size</span>
+          <input type="range" id="sPlot" min="20" max="500" step="10" value="100" style="--pct: 16.7%;">
+          <span class="cval" id="dPlot">100 m</span>
+        </div>
+
+        <div class="crow">
+          <span class="clabel">Measured R Value</span>
+          <div class="gauge-wrap">
+            <div class="gauge-bar"><div class="gauge-needle" id="gNeedle" style="left: 45.9252%;"></div></div>
+            <div class="gauge-ticks"><span>0 clumped</span><span>1.0 random</span><span>2.15 uniform</span></div>
+          </div>
+          <span class="cval" id="dRActual" style="color:var(--green)">0.99</span>
+        </div>
+
+      </div>
+
+      <div id="out-row">
+        <div class="out-cell">
+          <span class="out-lbl">PCG Min Separation</span>
+          <span class="out-val" id="oRmin">20.41</span>
+          <span class="out-sub">r_min in metres</span>
+        </div>
+        <div class="out-cell">
+          <span class="out-lbl">Random Jitter</span>
+          <span class="out-val" id="oJitter">3.06</span>
+          <span class="out-sub">± metres offset</span>
+        </div>
+        <div class="out-cell">
+          <span class="out-lbl">Total Instances</span>
+          <span class="out-val" id="oN">6</span>
+          <span class="out-sub">count in plot</span>
+        </div>
+        <div class="out-cell">
+          <span class="out-lbl">Point Density ρ</span>
+          <span class="out-val" id="oRho">6.0e-4</span>
+          <span class="out-sub">instances per m²</span>
+        </div>
+      </div>
+
+      <div id="canvas-wrap">
+        <canvas id="cv" width="530" height="530"></canvas>
+      </div>
+
+      <button id="regen" onclick="generate()">⟳ &nbsp; Resample</button>
+    </div>
+
+    <!-- RIGHT -->
+    <div id="right">
+      <div id="recipe-header">
+        <button class="rtab active" data-rt="random">Random</button>
+        <button class="rtab" data-rt="clumped">Clumped</button>
+        <button class="rtab" data-rt="uniform">Uniform</button>
+        <span class="recipe-label">PCG NODE GRAPH</span>
+      </div>
+
+      <div id="recipe-body">
+
+        <div class="formula-row">r<sub>min</sub> = R/(2√ρ) &nbsp;→&nbsp; <span class="eq" id="fEq">1.00/(2√0.00060) = 20.412 m</span></div>
+
+        <div class="mode-note" id="mNote"><b>Random:</b> Surface Sampler (Poisson) → PointFilter:Distance with r_min = crown radius only. Prevents overlap, does not enforce spacing. R stays near 1.</div>
+
+        <div class="params-grid">
+          <div class="pg-cell"><span class="pg-k">Min Separation</span><span class="pg-v" id="pgSep">20.41 m</span></div>
+          <div class="pg-cell"><span class="pg-k">Jitter ±</span><span class="pg-v" id="pgJit">±3.06 m</span></div>
+          <div class="pg-cell"><span class="pg-k">Spread σ (clumped)</span><span class="pg-v" id="pgSpread">N/A</span></div>
+          <div class="pg-cell"><span class="pg-k">Cluster centres</span><span class="pg-v" id="pgCentres">N/A</span></div>
+        </div>
+
+        <!-- RANDOM -->
+        <div class="recipe active" id="rec-random">
+          <div class="node-section-lbl">Node Graph — Random (Poisson)</div>
+          <div class="node-graph">
+            <div class="node">
+              <div class="nh"><div class="ndot d-blue"></div><span class="nname">Surface Sampler</span><span class="ncat">INPUT</span></div>
+              <div class="nb">
+                <div class="npin"><span class="pk">Points / 100m²</span><span class="pv a" id="rn-ppu">6 / 100m²</span></div>
+                <div class="npin"><span class="pk">Mode</span><span class="pv x">Poisson Random</span></div>
+              </div>
+            </div>
+            <div class="n-conn"></div>
+            <div class="node hl">
+              <div class="nh"><div class="ndot d-teal"></div><span class="nname">PointFilter: Distance</span><span class="ncat">KEY NODE</span></div>
+              <div class="nb">
+                <div class="npin"><span class="pk">Min Distance</span><span class="pv" id="rn-sep">20.41 m</span></div>
+                <div class="npin"><span class="pk">Mode</span><span class="pv x">Nearest Neighbor</span></div>
+              </div>
+              <div class="nnote">Set to crown radius only — prevents overlap, does not enforce spacing</div>
+            </div>
+            <div class="n-conn"></div>
+            <div class="node">
+              <div class="nh"><div class="ndot d-purple"></div><span class="nname">Transform Points</span><span class="ncat">OPTIONAL</span></div>
+              <div class="nb">
+                <div class="npin"><span class="pk">Offset X/Y</span><span class="pv" id="rn-jit">±3.06 m</span></div>
+                <div class="npin"><span class="pk">Mode</span><span class="pv x">Uniform Random</span></div>
+              </div>
+              <div class="nnote">Small jitter breaks sampler grid artefacts</div>
+            </div>
+            <div class="n-conn"></div>
+            <div class="node">
+              <div class="nh"><div class="ndot d-green"></div><span class="nname">Spawn Static Mesh</span><span class="ncat">OUTPUT</span></div>
+              <div class="nb"><div class="npin"><span class="pk">Scale variance</span><span class="pv x">0.8 – 1.2</span></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CLUMPED -->
+        <div class="recipe" id="rec-clumped">
+          <div class="node-section-lbl">Node Graph — Clumped (Gaussian clusters)</div>
+          <div class="node-graph">
+            <div class="node">
+              <div class="nh"><div class="ndot d-blue"></div><span class="nname">Surface Sampler</span><span class="ncat">CENTRES</span></div>
+              <div class="nb">
+                <div class="npin"><span class="pk">Points / 100m²</span><span class="pv a" id="cl-cppu">0.33 / 100m²</span></div>
+                <div class="npin"><span class="pk">Mode</span><span class="pv x">Poisson Random</span></div>
+              </div>
+              <div class="nnote">Low density — cluster centres only, not final instances</div>
+            </div>
+            <div class="n-conn"></div>
+            <div class="node hl">
+              <div class="nh"><div class="ndot d-amber"></div><span class="nname">PCG Subgraph: Offspring</span><span class="ncat">KEY NODE</span></div>
+              <div class="nb">
+                <div class="npin"><span class="pk">Offspring / centre</span><span class="pv x">~20</span></div>
+                <div class="npin"><span class="pk">Spread σ</span><span class="pv" id="cl-spread">71.4 m</span></div>
+                <div class="npin"><span class="pk">Distribution</span><span class="pv x">Gaussian (Box-Muller)</span></div>
+              </div>
+              <div class="nnote">Loop per centre: spawn offspring with Gaussian XY offset</div>
+            </div>
+            <div class="n-conn"></div>
+            <div class="node">
+              <div class="nh"><div class="ndot d-teal"></div><span class="nname">PointFilter: Distance</span><span class="ncat">FILTER</span></div>
+              <div class="nb">
+                <div class="npin"><span class="pk">Min Distance</span><span class="pv" id="cl-sep">10.21 m</span></div>
+                <div class="npin"><span class="pk">Mode</span><span class="pv x">Nearest Neighbor</span></div>
+              </div>
+              <div class="nnote">Prevents overlap within clusters only — not regularity</div>
+            </div>
+            <div class="n-conn"></div>
+            <div class="node">
+              <div class="nh"><div class="ndot d-green"></div><span class="nname">Spawn Static Mesh</span><span class="ncat">OUTPUT</span></div>
+              <div class="nb"><div class="npin"><span class="pk">Scale variance</span><span class="pv x">0.7 – 1.3</span></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- UNIFORM -->
+        <div class="recipe" id="rec-uniform">
+          <div class="node-section-lbl">Node Graph — Uniform (exclusion radius)</div>
+          <div class="node-graph">
+            <div class="node">
+              <div class="nh"><div class="ndot d-blue"></div><span class="nname">Surface Sampler</span><span class="ncat">INPUT</span></div>
+              <div class="nb">
+                <div class="npin"><span class="pk">Points / 100m²</span><span class="pv a" id="un-ppu">12 / 100m² (2×)</span></div>
+                <div class="npin"><span class="pk">Mode</span><span class="pv x">Grid (2× overdense)</span></div>
+              </div>
+              <div class="nnote">Start denser than target — filter culls to correct density</div>
+            </div>
+            <div class="n-conn"></div>
+            <div class="node hl">
+              <div class="nh"><div class="ndot d-teal"></div><span class="nname">PointFilter: Distance</span><span class="ncat">KEY NODE</span></div>
+              <div class="nb">
+                <div class="npin"><span class="pk">Min Distance</span><span class="pv" id="un-sep">20.41 m</span></div>
+                <div class="npin"><span class="pk">Mode</span><span class="pv x">Nearest Neighbor</span></div>
+                <div class="npin"><span class="pk">Keep First</span><span class="pv g">True</span></div>
+              </div>
+              <div class="nnote">This node IS R — larger r_min = higher R = more uniform</div>
+            </div>
+            <div class="n-conn"></div>
+            <div class="node">
+              <div class="nh"><div class="ndot d-purple"></div><span class="nname">Transform Points</span><span class="ncat">OPTIONAL</span></div>
+              <div class="nb">
+                <div class="npin"><span class="pk">Offset X/Y</span><span class="pv" id="un-jit">±3.06 m</span></div>
+                <div class="npin"><span class="pk">Mode</span><span class="pv x">Uniform Random</span></div>
+              </div>
+              <div class="nnote">Micro-jitter softens grid for R 1.5–1.9</div>
+            </div>
+            <div class="n-conn"></div>
+            <div class="node">
+              <div class="nh"><div class="ndot d-green"></div><span class="nname">Spawn Static Mesh</span><span class="ncat">OUTPUT</span></div>
+              <div class="nb"><div class="npin"><span class="pk">Scale variance</span><span class="pv x">0.9 – 1.1</span></div></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const cv  = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let pts = [], mode = 'random';
+
+const getR    = () => parseFloat(document.getElementById('sR').value);
+const getDens = () => parseFloat(document.getElementById('sDens').value);
+const getPlot = () => parseFloat(document.getElementById('sPlot').value);
+const rhoM2   = () => getDens() / 10000;
+const rmin    = (R, rho) => R / (2 * Math.sqrt(rho));
+
+function syncS(id, dispId, min, max, dec, suffix='') {
+  const el = document.getElementById(id);
+  const v  = parseFloat(el.value);
+  el.style.setProperty('--pct', ((v-min)/(max-min)*100).toFixed(1)+'%');
+  document.getElementById(dispId).textContent = (dec===0 ? Math.round(v) : v.toFixed(dec)) + suffix;
+}
+
+document.getElementById('sR').addEventListener('input',    ()=>{ syncS('sR','dR',0.05,2.10,2); generate(); });
+document.getElementById('sDens').addEventListener('input', ()=>{ syncS('sDens','dDens',1,40,0,' /100m²'); generate(); });
+document.getElementById('sPlot').addEventListener('input', ()=>{ syncS('sPlot','dPlot',20,500,0,' m'); generate(); });
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.pbtn').forEach(b => b.classList.toggle('active', b.dataset.mode===m));
+  const defs = {clumped:0.40, random:1.00, uniform:1.70};
+  document.getElementById('sR').value = defs[m];
+  syncS('sR','dR',0.05,2.10,2);
+  
+  // Update right panel tabs to show current mode
+  document.querySelectorAll('.recipe').forEach(r => r.classList.toggle('active', r.id==='rec-'+m));
+  document.querySelectorAll('.rtab').forEach(b => b.classList.toggle('active', b.dataset.rt===m));
+  
+  generate();
+}
+
+function switchRecipe(t) {
+  // This function is no longer used - mode is controlled from left panel only
+  document.querySelectorAll('.recipe').forEach(r => r.classList.toggle('active', r.id==='rec-'+t));
+  document.querySelectorAll('.rtab').forEach(b => b.classList.toggle('active', b.dataset.rt===t));
+}
+
+function toggleInfo() {
+  const d = document.getElementById('info-drawer');
+  const b = document.getElementById('info-toggle');
+  const open = d.classList.toggle('open');
+  b.classList.toggle('open', open);
+}
+
+function generate() {
+  const R    = getR();
+  const rho  = rhoM2();
+  const plot = getPlot();
+  const rm   = rmin(R, rho);
+  const rmPx = (rm / plot) * 500;
+  const n    = Math.min(400, Math.round(rho * plot * plot));
+  pts = [];
+
+  if (mode === 'random') {
+    let att = 0, ms = rmPx * 0.25;
+    while (pts.length < n && att < n*60) {
+      const c = {x:Math.random()*500, y:Math.random()*500};
+      if (!pts.some(p=>Math.hypot(p.x-c.x,p.y-c.y)<ms)) pts.push(c);
+      att++;
+    }
+    while (pts.length < Math.min(n,300)) pts.push({x:Math.random()*500,y:Math.random()*500});
+
+  } else if (mode === 'clumped') {
+    const k = Math.max(3, Math.round(n/18));
+    const spPx = rmPx * 3.5;
+    for (let c=0; c<k && pts.length<n; c++) {
+      const cx=Math.random()*500, cy=Math.random()*500;
+      for (let i=0; i<Math.round(n/k) && pts.length<n; i++) {
+        const u1=Math.random(), u2=Math.random();
+        const px=Math.max(0,Math.min(500,cx+Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2)*spPx*0.38));
+        const py=Math.max(0,Math.min(500,cy+Math.sqrt(-2*Math.log(u1))*Math.sin(2*Math.PI*u2)*spPx*0.38));
+        if (!pts.some(p=>Math.hypot(p.x-px,p.y-py)<rmPx*0.5)) pts.push({x:px,y:py});
+      }
+    }
+
+  } else {
+    let att=0;
+    while (pts.length<n && att<n*200) {
+      const c={x:Math.random()*500,y:Math.random()*500};
+      if (!pts.some(p=>Math.hypot(p.x-c.x,p.y-c.y)<rmPx)) pts.push(c);
+      att++;
+    }
+  }
+
+  const measR = measureR(pts);
+  updateUI(R, rho, rm, measR);
+  draw(rm);
+}
+
+function measureR(p) {
+  if (p.length < 2) return 0;
+  let sum = 0;
+  p.forEach((a,i) => {
+    let md = Infinity;
+    p.forEach((b,j) => { if(i!==j){ const d=Math.hypot(a.x-b.x,a.y-b.y); if(d<md) md=d; } });
+    sum += md;
+  });
+  return (sum/p.length) / (1/(2*Math.sqrt(p.length/(500*500))));
+}
+
+function updateUI(R, rho, rm, measR) {
+  document.getElementById('gNeedle').style.left = Math.min(100,Math.max(0,measR/2.15*100))+'%';
+  document.getElementById('dRActual').textContent = measR.toFixed(2);
+
+  const jit = (rm*(mode==='uniform'?.05:mode==='clumped'?.10:.15)).toFixed(2);
+  document.getElementById('oRmin').textContent    = rm.toFixed(2);
+  document.getElementById('oJitter').textContent  = jit;
+  document.getElementById('oN').textContent       = pts.length;
+  document.getElementById('oRho').textContent     = rho.toExponential(1);
+
+  document.getElementById('fEq').textContent =
+    `${R.toFixed(2)}/(2√${rho.toFixed(5)}) = ${rm.toFixed(3)} m`;
+
+  const notes = {
+    random:  '<b>Random:</b> Surface Sampler (Poisson) → PointFilter:Distance with r_min = crown radius only. Prevents overlap, does not enforce spacing. R stays near 1.',
+    clumped: '<b>Clumped:</b> Two-stage. Low-density sampler seeds centres → subgraph loops spawning offspring with Gaussian offset (σ ≈ 3.5 × r_min). Inner filter prevents overlap only.',
+    uniform: '<b>Uniform:</b> Grid sampler at 2× target density → PointFilter:Distance with full r_min as exclusion radius. The filter node controls R directly — larger r_min = higher R.'
+  };
+  document.getElementById('mNote').innerHTML = notes[mode];
+
+  const k = Math.max(3, Math.round(pts.length/18));
+  const spM = (rm*3.5).toFixed(1);
+  document.getElementById('pgSep').textContent     = rm.toFixed(2)+' m';
+  document.getElementById('pgJit').textContent     = '±'+jit+' m';
+  document.getElementById('pgSpread').textContent  = mode==='clumped' ? spM+' m' : 'N/A';
+  document.getElementById('pgCentres').textContent = mode==='clumped' ? k : 'N/A';
+
+  document.getElementById('rn-ppu').textContent = getDens().toFixed(0)+' / 100m²';
+  document.getElementById('rn-sep').textContent = rm.toFixed(2)+' m';
+  document.getElementById('rn-jit').textContent = '±'+jit+' m';
+
+  document.getElementById('cl-cppu').textContent   = (getDens()/18).toFixed(2)+' / 100m²';
+  document.getElementById('cl-spread').textContent = spM+' m';
+  document.getElementById('cl-sep').textContent    = (rm*0.5).toFixed(2)+' m';
+
+  document.getElementById('un-ppu').textContent = (getDens()*2).toFixed(0)+' / 100m² (2×)';
+  document.getElementById('un-sep').textContent = rm.toFixed(2)+' m';
+  document.getElementById('un-jit').textContent = '±'+jit+' m';
+}
+
+const COL  = {random:'#00ccf5', clumped:'#f5a800', uniform:'#3ecf6e'};
+const GLOW = {random:'rgba(0,204,245,.10)', clumped:'rgba(245,168,0,.10)', uniform:'rgba(62,207,110,.10)'};
+
+function draw(rm) {
+  const wrap = document.getElementById('canvas-wrap');
+  const sz   = Math.min(wrap.clientWidth-10, wrap.clientHeight-10);
+  cv.width = cv.height = sz;
+  ctx.clearRect(0,0,sz,sz);
+
+  ctx.strokeStyle='rgba(35,45,63,.9)'; ctx.lineWidth=1;
+  for (let i=0; i<=sz; i+=sz/10) {
+    ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,sz); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,i); ctx.lineTo(sz,i); ctx.stroke();
+  }
+
+  if (mode==='uniform') {
+    const plot=getPlot(), rho=rhoM2(), rmPx=(rmin(getR(),rho)/plot)*sz;
+    ctx.strokeStyle='rgba(62,207,110,.04)'; ctx.lineWidth=1;
+    pts.slice(0,50).forEach(p=>{
+      ctx.beginPath(); ctx.arc(p.x/500*sz,p.y/500*sz,rmPx,0,Math.PI*2); ctx.stroke();
+    });
+  }
+
+  const col=COL[mode], glow=GLOW[mode];
+  pts.forEach(p=>{
+    const px=p.x/500*sz, py=p.y/500*sz;
+    ctx.beginPath(); ctx.arc(px,py,6,0,Math.PI*2); ctx.fillStyle=glow; ctx.fill();
+    ctx.beginPath(); ctx.arc(px,py,2.2,0,Math.PI*2); ctx.fillStyle=col; ctx.fill();
+  });
+}
+
+// Init
+syncS('sR','dR',0.05,2.10,2);
+syncS('sDens','dDens',1,40,0,' /100m²');
+syncS('sPlot','dPlot',20,500,0,' m');
+setMode('random');
+window.addEventListener('resize', ()=>generate());
+</script>
+
+
+</body></html>
